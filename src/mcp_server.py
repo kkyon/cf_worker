@@ -15,7 +15,7 @@ from mcp.server.mcpserver import MCPServer
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
 
 from auth import Caller
-from store import SyntheticStore
+from mock_origin import MockOriginClient
 
 # Set by the Worker entrypoint after Bearer token verification.
 CURRENT_CALLER: ContextVar[Optional[Caller]] = ContextVar(
@@ -57,7 +57,7 @@ async def _is_rate_limited(rate_limiter: Any, key: str) -> bool:
 
 
 def build_mcp_server(
-    store: SyntheticStore,
+    origin: MockOriginClient,
     rate_limiter: Any = None,
 ) -> Tuple[MCPServer, Any]:
     mcp = MCPServer(name="yunhai-mcp-pilot", version="0.1.0")
@@ -77,7 +77,7 @@ def build_mcp_server(
         return _ok(
             {
                 "tenant_id": caller.tenant_id,
-                "integrations": store.list_integrations(caller.tenant_id),
+                "integrations": origin.list_integrations(caller.tenant_id),
             }
         )
 
@@ -102,7 +102,7 @@ def build_mcp_server(
                 "Rate limit exceeded for tool 'disable_webhook'.",
             )
 
-        webhook = store.get_webhook(webhook_id.strip())
+        webhook = origin.get_webhook(webhook_id.strip())
         if webhook is None:
             return _error("WEBHOOK_NOT_FOUND", f"Webhook '{webhook_id}' not found.")
 
@@ -112,7 +112,7 @@ def build_mcp_server(
                 f"Webhook '{webhook_id}' does not belong to tenant '{caller.tenant_id}'.",
             )
 
-        updated = store.disable_webhook(webhook["webhook_id"])
+        updated = origin.disable_webhook(webhook["webhook_id"])
         return _ok({"webhook": updated})
 
     app = mcp.streamable_http_app(

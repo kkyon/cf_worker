@@ -13,7 +13,7 @@ if SRC_DIR not in sys.path:
 
 from auth import authenticate_bearer_token  # noqa: E402
 from mcp_server import CURRENT_CALLER, build_mcp_server  # noqa: E402
-from store import SyntheticStore  # noqa: E402
+from mock_origin import MockOriginClient  # noqa: E402
 
 
 class _FakeRateLimiter:
@@ -31,9 +31,9 @@ class _FakeRateLimiter:
 
 class TestYunhaiMcpAuthorization(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
-        self.store = SyntheticStore()
+        self.origin = MockOriginClient()
         self.limiter = _FakeRateLimiter(limit=2)
-        self.mcp, _ = build_mcp_server(self.store, rate_limiter=self.limiter)
+        self.mcp, _ = build_mcp_server(self.origin, rate_limiter=self.limiter)
 
     async def _call_as(self, token: str, tool_name: str, arguments: dict):
         caller = authenticate_bearer_token(f"Bearer {token}")
@@ -59,7 +59,7 @@ class TestYunhaiMcpAuthorization(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             result.structured_content["error_code"], "FORBIDDEN_MISSING_SCOPE"
         )
-        self.assertEqual(self.store.get_webhook("wh_acme_01")["status"], "enabled")
+        self.assertEqual(self.origin.get_webhook("wh_acme_01")["status"], "enabled")
 
     async def test_denied_write_for_other_tenant_webhook(self) -> None:
         result = await self._call_as(
@@ -69,7 +69,7 @@ class TestYunhaiMcpAuthorization(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             result.structured_content["error_code"], "FORBIDDEN_CROSS_TENANT"
         )
-        self.assertEqual(self.store.get_webhook("wh_globex_01")["status"], "enabled")
+        self.assertEqual(self.origin.get_webhook("wh_globex_01")["status"], "enabled")
 
     async def test_allowed_write_disables_own_tenant_webhook(self) -> None:
         result = await self._call_as(
@@ -77,7 +77,7 @@ class TestYunhaiMcpAuthorization(unittest.IsolatedAsyncioTestCase):
         )
         self.assertFalse(result.is_error)
         self.assertEqual(result.structured_content["webhook"]["status"], "disabled")
-        self.assertEqual(self.store.get_webhook("wh_acme_01")["status"], "disabled")
+        self.assertEqual(self.origin.get_webhook("wh_acme_01")["status"], "disabled")
 
     async def test_rate_limit_blocks_excess_disable_webhook_calls(self) -> None:
         r1 = await self._call_as(

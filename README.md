@@ -2,7 +2,7 @@
 
 A minimal, locally runnable **Cloudflare Python Worker** (`python_workers`) using the official [Model Context Protocol Python SDK](https://github.com/modelcontextprotocol/python-sdk) (`mcp` v2 `MCPServer` with `@mcp.tool` and `ToolAnnotations`) exposing `POST /mcp` on synthetic data.
 
-> **Demo-only note:** Uses static synthetic tokens and an in-memory store. No real customer data or paid Cloudflare add-ons are required to run locally, and no regional data-location claim is implied.
+> **Demo-only note:** Uses static synthetic tokens (`src/auth.py`) and an in-memory mock origin (`src/mock_origin.py`). No real customer data or paid Cloudflare add-ons are required to run locally, and no regional data-location claim is implied.
 
 ## Tools & Out-of-Prompt Authorization
 
@@ -13,7 +13,7 @@ A minimal, locally runnable **Cloudflare Python Worker** (`python_workers`) usin
 
 ## Tool rate limit implementation 
 1. Workers Rate Limiting binding (ratelimits). Best-effort per location; not a strict global counter.
-2. Other strictor countor is to us DB or Redit to maintain global counter. 
+2. Global counter requires durable storage(DB or Redit) to maintain counter. 
 
 
 ### Synthetic Demo Tokens (`src/auth.py`)
@@ -56,4 +56,4 @@ This verifies: (1) tenant-scoped `list_integrations`, (2) denied write without `
 
 ## Limitation to Fix with More Time
 
-Replace the static token map and in-memory store with real short-lived OAuth 2.1 / OIDC JWT verification (JWKS, issuer, audience, expiry), an independent out-of-band approval check for destructive writes, and authenticated calls to Yunhai's regional origins and durable regional audit ledger.
+Replace the static token map and in-memory mock origin (`src/mock_origin.py`) with real short-lived OAuth 2.1 / OIDC JWT verification (JWKS, issuer, audience, expiry), an independent out-of-band approval check for destructive writes, and authenticated calls to Yunhai's regional origins and durable regional audit ledger.

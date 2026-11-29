@@ -1,4 +1,4 @@
-"""In-memory synthetic data store for the Yunhai MCP demo."""
+"""In-memory mock of Yunhai's regional origin API for the local MCP demo."""
 
 from __future__ import annotations
 
@@ -36,7 +36,9 @@ _INITIAL_WEBHOOKS: Dict[str, Dict[str, Any]] = {
 }
 
 
-class SyntheticStore:
+class MockOriginClient:
+    """Adapter stub standing in for authenticated calls to Yunhai's regional origins."""
+
     def __init__(self) -> None:
         self._integrations: List[Dict[str, Any]] = deepcopy(_INITIAL_INTEGRATIONS)
         self._webhooks: Dict[str, Dict[str, Any]] = deepcopy(_INITIAL_WEBHOOKS)
