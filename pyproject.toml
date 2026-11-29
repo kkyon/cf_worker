@@ -1,0 +1,14 @@
+[project]
+name = "yunhai-mcp-pilot-sg"
+version = "0.1.0"
+description = "Thin-slice Python Cloudflare Worker MCP server demonstrating out-of-prompt authorization controls on synthetic data."
+requires-python = ">=3.12"
+dependencies = [
+  "mcp",
+]
+
+[dependency-groups]
+dev = [
+  "workers-py>=1.9.0",
+  "workers-runtime-sdk",
+]

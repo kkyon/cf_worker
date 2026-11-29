@@ -1,0 +1,24 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Node / Wrangler / Cloudflare
+node_modules/
+.wrangler/
+.dev.vars
+.dev.vars.*
+*.log
+
+# Python / uv / pywrangler
+__pycache__/
+*.py[cod]
+.venv/
+.venv-workers/
+python_modules/
+.pytest_cache/
+.ruff_cache/
+
+# Local secrets / env
+.env
+.env.*
+
