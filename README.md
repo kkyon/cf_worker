@@ -20,9 +20,9 @@ A minimal, locally runnable **Cloudflare Python Worker** (`python_workers`) usin
 
 | Token | Tenant | Scopes |
 |---|---|---|
-| `tok-acme-read` | `tenant-acme` | `integrations:read` |
-| `tok-acme-write` | `tenant-acme` | `integrations:read`, `webhooks:write` |
-| `tok-globex-write` | `tenant-globex` | `integrations:read`, `webhooks:write` |
+| `tok-tenant-a-read` | `tenant-a` | `integrations:read` |
+| `tok-tenant-a-write` | `tenant-a` | `integrations:read`, `webhooks:write` |
+| `tok-tenant-b-write` | `tenant-b` | `integrations:read`, `webhooks:write` |
 
 ## Run and Verify Locally
 

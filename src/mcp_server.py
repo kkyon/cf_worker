@@ -8,19 +8,13 @@ server-side from the authenticated Bearer token.
 from __future__ import annotations
 
 import json
-from contextvars import ContextVar
-from typing import Any, Dict, Optional, Tuple
+from typing import Any, Dict, Tuple
 
 from mcp.server.mcpserver import MCPServer
 from mcp.types import CallToolResult, TextContent, ToolAnnotations
 
 from auth import Caller
 from mock_origin import MockOriginClient
-
-# Set by the Worker entrypoint after Bearer token verification.
-CURRENT_CALLER: ContextVar[Optional[Caller]] = ContextVar(
-    "yunhai_current_caller", default=None
-)
 
 
 def _ok(data: Dict[str, Any]) -> CallToolResult:
@@ -58,6 +52,7 @@ async def _is_rate_limited(rate_limiter: Any, key: str) -> bool:
 
 def build_mcp_server(
     origin: MockOriginClient,
+    caller: Caller,
     rate_limiter: Any = None,
 ) -> Tuple[MCPServer, Any]:
     mcp = MCPServer(name="yunhai-mcp-pilot", version="0.1.0")
@@ -68,9 +63,6 @@ def build_mcp_server(
         annotations=ToolAnnotations(read_only_hint=True, destructive_hint=False),
     )
     def list_integrations() -> CallToolResult:
-        caller = CURRENT_CALLER.get()
-        if caller is None:
-            return _error("UNAUTHENTICATED", "Valid Bearer token required.")
         if "integrations:read" not in caller.scopes:
             return _error("FORBIDDEN_MISSING_SCOPE", "Requires 'integrations:read' scope.")
 
@@ -87,9 +79,6 @@ def build_mcp_server(
         annotations=ToolAnnotations(read_only_hint=False, destructive_hint=True),
     )
     async def disable_webhook(webhook_id: str) -> CallToolResult:
-        caller = CURRENT_CALLER.get()
-        if caller is None:
-            return _error("UNAUTHENTICATED", "Valid Bearer token required.")
         if "webhooks:write" not in caller.scopes:
             return _error(
                 "FORBIDDEN_MISSING_SCOPE",

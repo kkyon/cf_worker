@@ -9,7 +9,7 @@ import asgi
 from workers import Response, WorkerEntrypoint
 
 from auth import authenticate_bearer_token
-from mcp_server import CURRENT_CALLER, build_mcp_server
+from mcp_server import build_mcp_server
 from mock_origin import MockOriginClient
 
 _MOCK_ORIGIN = MockOriginClient()
@@ -33,10 +33,6 @@ class Default(WorkerEntrypoint):
             return _json_response({"error": "UNAUTHORIZED"}, status=401)
 
         rate_limiter = getattr(self.env, "WRITE_TOOL_LIMITER", None)
-        _, app = build_mcp_server(_MOCK_ORIGIN, rate_limiter=rate_limiter)
-        token = CURRENT_CALLER.set(caller)
-        try:
-            return await asgi.fetch(app, request, self.env)
-        finally:
-            CURRENT_CALLER.reset(token)
+        _, app = build_mcp_server(_MOCK_ORIGIN, caller, rate_limiter=rate_limiter)
+        return await asgi.fetch(app, request, self.env)
 

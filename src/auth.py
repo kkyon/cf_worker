@@ -28,16 +28,16 @@ claims = jwt.decode(
 )
 '''
 SYNTHETIC_TOKENS: dict[str, Caller] = {
-    "tok-acme-read": Caller(
-        tenant_id="tenant-acme",
+    "tok-tenant-a-read": Caller(
+        tenant_id="tenant-a",
         scopes=frozenset({"integrations:read"}),
     ),
-    "tok-acme-write": Caller(
-        tenant_id="tenant-acme",
+    "tok-tenant-a-write": Caller(
+        tenant_id="tenant-a",
         scopes=frozenset({"integrations:read", "webhooks:write"}),
     ),
-    "tok-globex-write": Caller(
-        tenant_id="tenant-globex",
+    "tok-tenant-b-write": Caller(
+        tenant_id="tenant-b",
         scopes=frozenset({"integrations:read", "webhooks:write"}),
     ),
 }

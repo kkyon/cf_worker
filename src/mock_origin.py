@@ -7,30 +7,30 @@ from typing import Any, Dict, List, Optional
 
 _INITIAL_INTEGRATIONS: List[Dict[str, Any]] = [
     {
-        "integration_id": "int_acme_erp_01",
-        "tenant_id": "tenant-acme",
-        "name": "Acme ERP Sync",
-        "webhook_id": "wh_acme_01",
+        "integration_id": "int_tenant_a_01",
+        "tenant_id": "tenant-a",
+        "name": "Tenant A ERP Sync",
+        "webhook_id": "wh_tenant_a_01",
     },
     {
-        "integration_id": "int_globex_billing_01",
-        "tenant_id": "tenant-globex",
-        "name": "Globex Billing Feed",
-        "webhook_id": "wh_globex_01",
+        "integration_id": "int_tenant_b_01",
+        "tenant_id": "tenant-b",
+        "name": "Tenant B Billing Feed",
+        "webhook_id": "wh_tenant_b_01",
     },
 ]
 
 _INITIAL_WEBHOOKS: Dict[str, Dict[str, Any]] = {
-    "wh_acme_01": {
-        "webhook_id": "wh_acme_01",
-        "tenant_id": "tenant-acme",
-        "target_url": "https://hooks.acme.example/erp",
+    "wh_tenant_a_01": {
+        "webhook_id": "wh_tenant_a_01",
+        "tenant_id": "tenant-a",
+        "target_url": "https://hooks.tenant-a.example/erp",
         "status": "enabled",
     },
-    "wh_globex_01": {
-        "webhook_id": "wh_globex_01",
-        "tenant_id": "tenant-globex",
-        "target_url": "https://hooks.globex.example/billing",
+    "wh_tenant_b_01": {
+        "webhook_id": "wh_tenant_b_01",
+        "tenant_id": "tenant-b",
+        "target_url": "https://hooks.tenant-b.example/billing",
         "status": "enabled",
     },
 }
